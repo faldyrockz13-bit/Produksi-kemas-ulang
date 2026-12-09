@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ANIMATION STUDIO — 3-Step Production</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            studio: {
+              bg: '#F8F9FA',
+              card: '#F2F3F5',
+              border: '#E5E7EB',
+              ink: '#141416',
+              muted: '#646870',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-studio-bg text-studio-ink font-sans antialiased min-h-screen selection:bg-zinc-900 selection:text-white">
+
+  <!-- Toast Notification (Pengganti alert) -->
+  <div id="toast-container" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-full max-w-sm px-4 pointer-events-none"></div>
+
+  <!-- Main Wrapper -->
+  <div class="max-w-3xl mx-auto px-4 sm:px-6 py-5 sm:py-9">
+    
+    <!-- Outer White Card Container (Sesuai estetika referensi) -->
+    <div class="bg-white border border-studio-border rounded-[28px] p-5 sm:p-8 shadow-xs">
+      
+      <!-- Header -->
+      <header class="pb-5 border-b border-zinc-100">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-studio-muted bg-studio-card px-3 py-1 rounded-full">
+            Personal AI Content Studio
+          </span>
+          <span id="header-aspect-badge" class="text-[11px] font-semibold text-studio-ink bg-zinc-100 px-2.5 py-1 rounded-full">
+            9:16 · Reels/TikTok
+          </span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-studio-ink mt-3 leading-tight">
+          ANIMATION STUDIO
+        </h1>
+        <p class="text-xs sm:text-sm text-studio-muted mt-1">
+          Alur produksi ringkas: Referensi & Kemas Ulang → QC Singkat → Siap Download.
+        </p>
+      </header>
+
+      <!-- INTERACTIVE 3-STEP STEPPER -->
+      <nav aria-label="Alur Produksi 3 Langkah" class="mt-5">
+        <div class="grid grid-cols-3 gap-2 sm:gap-3" id="stepper-container">
+          <!-- Step 1 -->
+          <button type="button" onclick="goToStep(1)" id="step-btn-1" class="text-left rounded-2xl p-3 sm:p-3.5 border transition flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-1.5">
+              <span id="step-num-1" class="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center">1</span>
+              <span id="step-check-1" class="hidden text-xs font-bold">✓</span>
+            </div>
+            <span class="text-xs sm:text-sm font-bold leading-snug">Referensi & Kemas</span>
+            <span class="text-[11px] opacity-75 hidden sm:block mt-0.5">Visual & opsi audio</span>
+          </button>
+
+          <!-- Step 2 -->
+          <button type="button" onclick="goToStep(2)" id="step-btn-2" class="text-left rounded-2xl p-3 sm:p-3.5 border transition flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-1.5">
+              <span id="step-num-2" class="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center">2</span>
+              <span id="step-check-2" class="hidden text-xs font-bold">✓</span>
+            </div>
+            <span class="text-xs sm:text-sm font-bold leading-snug">QC Singkat</span>
+            <span class="text-[11px] opacity-75 hidden sm:block mt-0.5">Cek hasil & prompt</span>
+          </button>
+
+          <!-- Step 3 -->
+          <button type="button" onclick="goToStep(3)" id="step-btn-3" class="text-left rounded-2xl p-3 sm:p-3.5 border transition flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-1.5">
+              <span id="step-num-3" class="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center">3</span>
+              <span id="step-check-3" class="hidden text-xs font-bold">✓</span>
+            </div>
+            <span class="text-xs sm:text-sm font-bold leading-snug">Siap Download</span>
+            <span class="text-[11px] opacity-75 hidden sm:block mt-0.5">Export & salin paket</span>
+          </button>
+        </div>
+
+        <!-- Progress Line -->
+        <div class="w-full h-1.5 bg-zinc-100 rounded-full overflow-hidden mt-3">
+          <div id="step-progress-bar" class="h-full bg-zinc-900 rounded-full transition-all duration-300" style="width: 33.3%;"></div>
+        </div>
+      </nav>
+
+      <!-- ========================================================= -->
+      <!-- ALUR 1: REFERENSI & KEMAS ULANG (VISUAL + AUDIO REFERENCE)-->
+      <!-- ========================================================= -->
+      <main id="step-panel-1" class="mt-6 space-y-5">
+        
+        <!-- Nama Proyek & Konteks Tambahan -->
+        <div class="bg-studio-card rounded-2xl p-4 sm:p-5 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm sm:text-base font-bold text-studio-ink">Identitas & Gaya Produksi Gw</h2>
+            <select id="aspect-select" onchange="updateAspect(this.value)" class="bg-white border border-zinc-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-studio-ink focus:outline-none">
+              <option value="9:16 · Reels/TikTok">9:16 (Reels / TikTok)</option>
+              <option value="16:9 · YouTube">16:9 (YouTube)</option>
+              <option value="1:1 · Square">1:1 (Square)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-studio-ink mb-1">Judul Proyek</label>
+            <input id="project-title" type="text" value="Kemas Ulang Animasi 3D Edukasi" oninput="state.title = this.value" class="w-full bg-white border border-zinc-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-zinc-900" placeholder="Contoh: Kenapa Kopi Bikin Melek?" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-studio-ink mb-1">Konteks Tambahan / Fokus Topik (Opsional jika sudah upload media)</label>
+            <textarea id="project-idea" rows="2" oninput="state.idea = this.value" class="w-full bg-white border border-zinc-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-zinc-900" placeholder="Jelaskan konteks atau biarkan AI membaca langsung dari video/audio referensi yang diunggah...">Ambil inti pembahasan dari referensi, lalu kemas ulang menjadi animasi 3D sinematik yang bersih, tanpa teks/watermark di layar, dengan pembawaan bahasa Indonesia yang santai dan dekat dengan penonton.</textarea>
+          </div>
+        </div>
+
+        <!-- JALUR 1: VISUAL REFERENCE (WAJIB / UTAMA) -->
+        <div class="bg-studio-card border border-zinc-200/80 rounded-2xl p-4 sm:p-5 space-y-3.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block text-[10px] font-bold uppercase tracking-wider bg-zinc-900 text-white px-2.5 py-0.5 rounded-full">
+                Acuan Visual & Konteks
+              </span>
+              <h3 class="text-base sm:text-lg font-bold text-studio-ink mt-1.5 flex items-center gap-2">
+                <svg class="w-5 h-5 text-studio-ink shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <rect x="3" y="4" width="18" height="16" rx="2.5"></rect>
+                  <path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"></path>
+                </svg>
+                <span>Visual Reference</span>
+              </h3>
+              <p class="text-xs text-studio-muted mt-0.5">Upload video atau gambar referensi (maks. 18 MB). AI akan membaca isi/gerakan aslinya dan mengemasnya ulang ke gaya 3D Anda.</p>
+            </div>
+          </div>
+
+          <!-- Upload Box Visual -->
+          <div onclick="document.getElementById('visual-input').click()" class="cursor-pointer bg-white hover:bg-zinc-50 border-2 border-dashed border-zinc-300 hover:border-zinc-900 rounded-2xl p-4 text-center transition">
+            <input id="visual-input" type="file" accept="video/*,image/*" class="hidden" onchange="handleVisualUpload(event)" />
+            <div class="w-9 h-9 rounded-xl bg-studio-card mx-auto flex items-center justify-center mb-2">
+              <svg class="w-5 h-5 text-studio-ink" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
+              </svg>
+            </div>
+            <p class="text-xs sm:text-sm font-semibold text-studio-ink" id="visual-upload-label">Pilih File Video / Gambar Referensi</p>
+            <p class="text-[11px] text-studio-muted mt-0.5">MP4, MOV, WEBM, JPG, PNG (Maks. 18 MB untuk analisis langsung)</p>
+          </div>
+
+          <!-- Preview Visual Langsung -->
+          <div id="visual-preview-box" class="hidden bg-white border border-zinc-200 rounded-2xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <span id="visual-file-name" class="block text-xs font-semibold text-studio-ink truncate">referensi-visual.mp4</span>
+                <span id="visual-file-meta" class="block text-[10px] text-emerald-700 font-medium">Siap dianalisis AI</span>
+              </div>
+              <button type="button" onclick="clearVisualRef()" class="text-xs text-red-600 font-medium hover:underline shrink-0">Hapus</button>
+            </div>
+            <div id="visual-media-container" class="rounded-xl overflow-hidden bg-zinc-950 flex items-center justify-center">
+              <!-- Video atau Image dirender lewat JS -->
+            </div>
+          </div>
+
+          <!-- Quick Visual Style Chips (Signature Style User) -->
+          <div>
+            <label class="block text-xs font-semibold text-studio-ink mb-1.5">Signature Style Gw (Preset Pengemasan Ulang):</label>
+            <div id="visual-chips" class="flex flex-wrap gap-1.5">
+              <!-- Diisi JS -->
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-studio-ink mb-1">Arahan Visual Khas Gw</label>
+            <input id="visual-notes" type="text" oninput="state.visualNotes = this.value" value="Animasi 3D Pixar/stylized modern, pencahayaan sinematik hangat, komposisi vertikal 9:16 bersih tanpa teks/watermark." class="w-full bg-white border border-zinc-200 rounded-xl px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:border-zinc-900" placeholder="Contoh: Kamera dinamis close-up, ekspresi karakter hidup, warna lembut..." />
+          </div>
+        </div>
+
+        <!-- JALUR 2: AUDIO REFERENCE (OPSIONAL / TOGGLE) -->
+        <div class="bg-studio-card border border-zinc-200/80 rounded-2xl p-4 sm:p-5 space-y-3.5">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <span class="inline-block text-[10px] font-semibold uppercase tracking-wider bg-white border border-zinc-200 text-studio-muted px-2.5 py-0.5 rounded-full">
+                Opsional · Acuan Suara & Ritme
+              </span>
+              <h3 class="text-base sm:text-lg font-bold text-studio-ink mt-1.5 flex items-center gap-2">
+                <svg class="w-5 h-5 text-studio-ink shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4" />
+                </svg>
+                <span>Audio Reference</span>
+              </h3>
+              <p class="text-xs text-studio-muted mt-0.5">Upload contoh audio/VO (maks. 18 MB) untuk acuan intonasi, tempo, atau transkrip isi pembicaraan.</p>
+            </div>
+
+            <!-- Toggle Switch -->
+            <label class="inline-flex items-center cursor-pointer shrink-0">
+              <input id="audio-toggle" type="checkbox" checked onchange="toggleAudioSection(this.checked)" class="sr-only peer" />
+              <div class="w-11 h-6 bg-zinc-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all relative peer-checked:bg-zinc-900"></div>
+            </label>
+          </div>
+
+          <!-- Konten Audio Reference -->
+          <div id="audio-ref-body" class="space-y-3.5 pt-1">
+            <div onclick="document.getElementById('audio-input').click()" class="cursor-pointer bg-white hover:bg-zinc-50 border-2 border-dashed border-zinc-300 hover:border-zinc-900 rounded-2xl p-4 text-center transition">
+              <input id="audio-input" type="file" accept="audio/*" class="hidden" onchange="handleAudioUpload(event)" />
+              <p class="text-xs sm:text-sm font-semibold text-studio-ink" id="audio-upload-label">Pilih File Audio Referensi (Opsional)</p>
+              <p class="text-[11px] text-studio-muted mt-0.5">MP3, WAV, M4A, OGG (Maks. 18 MB)</p>
+            </div>
+
+            <!-- Audio Player Langsung -->
+            <div id="audio-preview-box" class="hidden bg-white border border-zinc-200 rounded-2xl p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <span id="audio-file-name" class="block text-xs font-semibold text-studio-ink truncate">contoh-suara.mp3</span>
+                  <span id="audio-file-meta" class="block text-[10px] text-emerald-700 font-medium">Siap didengarkan & dianalisis AI</span>
+                </div>
+                <button type="button" onclick="clearAudioRef()" class="text-xs text-red-600 font-medium hover:underline shrink-0">Hapus</button>
+              </div>
+              <audio id="audio-player" controls class="w-full h-9"></audio>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-studio-ink mb-1">Gaya Pembawaan VO Gw</label>
+              <input id="audio-notes" type="text" oninput="state.audioNotes = this.value" value="Narasi bahasa Indonesia santai, conversational seperti ngobrol dengan teman, tempo pas dan jelas." class="w-full bg-white border border-zinc-200 rounded-xl px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:border-zinc-900" placeholder="Contoh: Suara narator hangat, hook kuat di 3 detik pertama..." />
+            </div>
+          </div>
+
+          <div id="audio-disabled-note" class="hidden bg-white/70 rounded-xl px-3.5 py-2.5 text-xs text-studio-muted">
+            Audio Reference dimatikan. AI tetap akan menyusun naskah VO Indonesia sesuai gaya Anda.
+          </div>
+        </div>
+
+        <!-- Tombol Aksi Alur 1 -> Alur 2 (AI Analysis & Repackaging) -->
+        <div class="pt-1">
+          <button type="button" id="btn-process-ai" onclick="processReferenceWithAI()" class="w-full bg-zinc-900 hover:bg-zinc-800 active:scale-[0.99] text-white font-semibold text-sm sm:text-base py-3.5 px-5 rounded-2xl transition flex items-center justify-center gap-2 shadow-xs">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z" />
+            </svg>
+            <span>Proses & Kemas Ulang ke Gaya Gw</span>
+          </button>
+        </div>
+      </main>
+
+      <!-- ========================================================= -->
+      <!-- ALUR 2: QC SINGKAT (HASIL KEMAS ULANG AI + CHECKLIST)     -->
+      <!-- ========================================================= -->
+      <section id="step-panel-2" class="hidden mt-6 space-y-5">
+        
+        <!-- Loading State saat Gemini menganalisis Video/Audio -->
+        <div id="qc-generating-banner" class="hidden bg-studio-card rounded-2xl p-6 sm:p-8 text-center space-y-3 border border-zinc-200">
+          <div class="w-9 h-9 border-2 border-zinc-900 border-t-transparent rounded-full animate-spin mx-auto"></div>
+          <p id="qc-loading-title" class="text-sm sm:text-base font-bold text-studio-ink">Menganalisis Video & Audio Referensi...</p>
+          <p id="qc-loading-desc" class="text-xs text-studio-muted max-w-md mx-auto leading-relaxed">
+            AI sedang mengekstrak konteks inti referensi dan meraciknya ulang menjadi konsep animasi 3D, naskah VO santai, dan prompt siap produksi.
+          </p>
+        </div>
+
+        <div id="qc-main-content" class="space-y-5">
+          
+          <!-- Kartu 1: Perbandingan Referensi Asli vs Konteks Inti yang Diekstrak -->
+          <div class="bg-studio-card rounded-2xl p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm sm:text-base font-bold text-studio-ink">1. Referensi Asli & Konteks Inti</h2>
+              <span id="qc-aspect-pill" class="text-[11px] font-semibold bg-white border border-zinc-200 px-2.5 py-1 rounded-full text-studio-ink">
+                9:16 · Reels/TikTok
+              </span>
+            </div>
+
+            <!-- Media Referensi Asli -->
+            <div id="qc-preview-frame" class="bg-zinc-950 rounded-2xl overflow-hidden border border-zinc-200 flex flex-col items-center justify-center min-h-[160px] relative">
+              <!-- Diisi dinamis oleh JS -->
+            </div>
+
+            <!-- Audio Referensi Asli jika ada -->
+            <div id="qc-audio-bar" class="hidden bg-white border border-zinc-200 rounded-xl p-3 space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-studio-ink">Audio Referensi Asli:</span>
+                <span id="qc-audio-filename" class="text-studio-muted truncate max-w-[180px]">audio.mp3</span>
+              </div>
+              <audio id="qc-audio-player" controls class="w-full h-8"></audio>
+            </div>
+
+            <!-- Ringkasan Konteks yang Dipertahankan AI -->
+            <div class="bg-white border border-zinc-200 rounded-xl p-3.5 space-y-1.5">
+              <span class="inline-block text-[10px] font-bold uppercase tracking-wider bg-zinc-900 text-white px-2 py-0.5 rounded-md">
+                Konteks Utama yang Dipertahankan
+              </span>
+              <p id="qc-core-context" class="text-xs sm:text-sm text-studio-ink leading-relaxed font-medium">
+                Memuat ringkasan konteks referensi...
+              </p>
+            </div>
+          </div>
+
+          <!-- Kartu 2: Paket Video Baru Bergaya Gw (VO + Storyboard + Prompt Siap Salin) -->
+          <div class="bg-studio-card rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-studio-ink">2. Paket Video Baru (Gaya Gw)</h2>
+                <p class="text-[11px] text-studio-muted">Isi tetap akurat sesuai referensi, dikemas ulang dengan gaya khas Anda.</p>
+              </div>
+              <button type="button" onclick="copyFullPackageText()" class="shrink-0 bg-white hover:bg-zinc-100 border border-zinc-300 text-studio-ink text-xs font-semibold px-3 py-1.5 rounded-xl transition">
+                Salin Semua
+              </button>
+            </div>
+
+            <!-- Naskah Voice-Over Indonesia & Arahan Suara -->
+            <div class="bg-white border border-zinc-200 rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-studio-ink">Naskah Voice-Over (Santai & Natural)</span>
+                <button type="button" onclick="copyTextFromState('voScript', 'Naskah VO')" class="text-[11px] font-semibold bg-studio-card hover:bg-zinc-200 text-studio-ink px-2.5 py-1 rounded-lg transition">
+                  Salin VO
+                </button>
+              </div>
+              <p id="qc-vo-script" class="text-xs sm:text-sm text-studio-ink whitespace-pre-line leading-relaxed bg-studio-bg p-3 rounded-xl border border-zinc-100"></p>
+              <div class="flex items-start gap-2 text-[11px] text-studio-muted bg-zinc-50 px-3 py-2 rounded-xl">
+                <span class="font-bold text-studio-ink shrink-0">Arahan TTS:</span>
+                <span id="qc-tts-direction">-</span>
+              </div>
+            </div>
+
+            <!-- Breakdown Adegan & Prompt Siap Pakai (Google Flow / Veo 3 / Gemini) -->
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-studio-ink">Storyboard Adegan & Prompt Visual AI</span>
+                <span class="text-[11px] text-studio-muted" id="qc-scene-count">0 Adegan</span>
+              </div>
+              <div id="qc-scenes-container" class="space-y-3">
+                <!-- Kartu adegan dirender lewat JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Kartu 3: Checklist QC Singkat & Revisi Cepat -->
+          <div class="bg-studio-card rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm sm:text-base font-bold text-studio-ink">3. Checklist QC Singkat</h3>
+              <button type="button" onclick="checkAllQC()" class="text-xs font-semibold text-studio-ink underline hover:opacity-75">
+                Centang Semua
+              </button>
+            </div>
+
+            <div id="qc-checklist" class="space-y-2">
+              <!-- Diisi JS -->
+            </div>
+
+            <!-- Catatan Revisi Cepat & Tombol Generate Ulang -->
+            <div class="pt-2 space-y-2">
+              <label class="block text-xs font-semibold text-studio-ink">Catatan Revisi Cepat (Jika ingin AI racik ulang)</label>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="qc-revision-note" type="text" oninput="state.revisionNote = this.value" class="flex-1 bg-white border border-zinc-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm focus:outline-none focus:border-zinc-900" placeholder="Contoh: Buat hook lebih penasaran, atau adegan 2 lebih dramatis..." />
+                <button type="button" onclick="regenerateWithRevision()" class="bg-white hover:bg-zinc-100 active:scale-[0.99] border border-zinc-300 text-studio-ink font-semibold text-xs px-4 py-2.5 rounded-xl transition shrink-0">
+                  ↻ Racik Ulang
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tombol Navigasi Alur 2 -->
+          <div class="flex flex-col-reverse sm:flex-row gap-2.5 pt-1">
+            <button type="button" onclick="goToStep(1)" class="sm:w-1/3 bg-white hover:bg-zinc-100 text-studio-ink border border-zinc-300 font-semibold text-xs sm:text-sm py-3.5 px-4 rounded-2xl transition">
+              ← Ganti Referensi
+            </button>
+            <button type="button" onclick="approveQCAndFinish()" class="sm:w-2/3 bg-zinc-900 hover:bg-zinc-800 active:scale-[0.99] text-white font-semibold text-sm sm:text-base py-3.5 px-5 rounded-2xl transition flex items-center justify-center gap-2">
+              <span>Setujui QC & Lanjut Download</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- ALUR 3: SIAP DOWNLOAD (EXPORT & SALIN PAKET PRODUKSI)     -->
+      <!-- ========================================================= -->
+      <section id="step-panel-3" class="hidden mt-6 space-y-5">
+        
+        <!-- Kartu Status Selesai -->
+        <div class="bg-studio-card rounded-2xl p-5 sm:p-6 text-center space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-zinc-900 text-white mx-auto flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+            </svg>
+          </div>
+          <div>
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-3 py-0.5 rounded-full">
+              QC Lulus · Paket Produksi Siap
+            </span>
+            <h2 class="text-xl sm:text-2xl font-bold text-studio-ink mt-2">Siap Produksi & Download</h2>
+            <p class="text-xs sm:text-sm text-studio-muted mt-1">
+              Naskah VO dan seluruh prompt video 3D Anda siap disalin ke Google Flow / Veo 3 / Gemini atau diunduh sebagai file.
+            </p>
+          </div>
+        </div>
+
+        <!-- Ringkasan Proyek Akhir -->
+        <div class="bg-white border border-zinc-200 rounded-2xl p-4 sm:p-5 space-y-3 text-xs sm:text-sm">
+          <h3 class="font-bold text-studio-ink text-sm">Ringkasan Hasil Pengemasan Ulang</h3>
+          
+          <div class="flex justify-between py-2 border-b border-zinc-100 gap-4">
+            <span class="text-studio-muted">Judul Proyek</span>
+            <span id="final-title" class="font-semibold text-studio-ink text-right">-</span>
+          </div>
+          <div class="flex justify-between py-2 border-b border-zinc-100 gap-4">
+            <span class="text-studio-muted">Format & Rasio</span>
+            <span id="final-format" class="font-semibold text-studio-ink text-right">9:16 · Reels/TikTok</span>
+          </div>
+          <div class="flex justify-between py-2 border-b border-zinc-100 gap-4">
+            <span class="text-studio-muted">Visual Reference</span>
+            <span id="final-visual-status" class="font-semibold text-studio-ink text-right">-</span>
+          </div>
+          <div class="flex justify-between py-2 border-b border-zinc-100 gap-4">
+            <span class="text-studio-muted">Audio Reference</span>
+            <span id="final-audio-status" class="font-semibold text-studio-ink text-right">-</span>
+          </div>
+          <div class="flex justify-between py-2 border-b border-zinc-100 gap-4">
+            <span class="text-studio-muted">Jumlah Adegan</span>
+            <span id="final-scene-count" class="font-semibold text-studio-ink text-right">-</span>
+          </div>
+          <div class="flex justify-between py-1.5 gap-4">
+            <span class="text-studio-muted">Status QC</span>
+            <span class="font-semibold text-emerald-700 text-right">✓ Lulus Pemeriksaan</span>
+          </div>
+        </div>
+
+        <!-- Tombol Aksi Cepat: Salin Semua Prompt, Download TXT, Download JSON -->
+        <div class="space-y-2.5 pt-1">
+          <button type="button" onclick="copyAllPromptsOnly()" class="w-full bg-zinc-900 hover:bg-zinc-800 active:scale-[0.99] text-white font-semibold text-sm sm:text-base py-3.5 px-5 rounded-2xl transition flex items-center justify-center gap-2 shadow-xs">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2m-6 12h8a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2Z" />
+            </svg>
+            <span>Salin Semua Prompt Video (1-Tap)</span>
+          </button>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" onclick="downloadBundleTXT()" class="w-full bg-studio-card hover:bg-zinc-200/80 active:scale-[0.99] text-studio-ink font-semibold text-xs sm:text-sm py-3.5 px-4 rounded-2xl transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0-4-4m4 4 4-4M4 17v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1" />
+              </svg>
+              <span>Download Naskah & Prompt (.TXT)</span>
+            </button>
+
+            <button type="button" onclick="downloadBundleJSON()" class="w-full bg-studio-card hover:bg-zinc-200/80 active:scale-[0.99] text-studio-ink font-semibold text-xs sm:text-sm py-3.5 px-4 rounded-2xl transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0-4-4m4 4 4-4M4 17v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1" />
+              </svg>
+              <span>Download Paket Data (.JSON)</span>
+            </button>
+          </div>
+
+          <button type="button" onclick="resetForNewProject()" class="w-full bg-white hover:bg-zinc-100 text-studio-ink border border-zinc-300 font-semibold text-xs sm:text-sm py-3 px-4 rounded-2xl transition mt-2">
+            + Buat Proyek Baru
+          </button>
+        </div>
+
+      </section>
+
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // KONFIGURASI GEMINI API & STATE APLIKASI
+    // ==========================================
+    const apiKey = ""; // Disediakan otomatis saat runtime
+    const GEMINI_MODEL = "gemini-3-flash-preview";
+    const MAX_INLINE_BYTES = 18 * 1024 * 1024; // Batas aman ~18MB untuk inlineData base64
+
+    const VISUAL_STYLE_OPTIONS = [
+      'Animasi 3D Sinematik',
+      'Clean Minimalist Studio',
+      'Tanpa Teks / Watermark',
+      'Kamera Dinamis 9:16',
+      'Karakter Ekspresif'
+    ];
+
+    const state = {
+      currentStep: 1,
+      title: 'Kemas Ulang Animasi 3D Edukasi',
+      idea: 'Ambil inti pembahasan dari referensi, lalu kemas ulang menjadi animasi 3D sinematik yang bersih, tanpa teks/watermark di layar, dengan pembawaan bahasa Indonesia yang santai dan dekat dengan penonton.',
+      aspect: '9:16 · Reels/TikTok',
+      visualRef: null, // { name, type: 'video'|'image', mimeType, size, url, base64 }
+      visualChips: ['Animasi 3D Sinematik', 'Clean Minimalist Studio', 'Tanpa Teks / Watermark'],
+      visualNotes: 'Animasi 3D Pixar/stylized modern, pencahayaan sinematik hangat, komposisi vertikal 9:16 bersih tanpa teks/watermark.',
+      audioEnabled: true,
+      audioRef: null, // { name, mimeType, size, url, base64 }
+      audioNotes: 'Narasi bahasa Indonesia santai, conversational seperti ngobrol dengan teman, tempo pas dan jelas.',
+      generatedPackage: null, // Output terstruktur dari Gemini API
+      qcChecks: [
+        { id: 'qc1', label: 'Konteks inti tetap sama dengan referensi asli', checked: true },
+        { id: 'qc2', label: 'Gaya visual 3D bersih tanpa teks/watermark di prompt', checked: true },
+        { id: 'qc3', label: 'Naskah VO bahasa Indonesia santai & enak dibaca', checked: false },
+        { id: 'qc4', label: 'Durasi & alur adegan 9:16 sudah pas', checked: false }
+      ],
+      revisionNote: ''
+    };
+
+    // ==========================================
+    // UTILITAS: TOAST, CLIPBOARD & BASE64
+    // ==========================================
+    function showToast(msg, isError = false) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto ${isError ? 'bg-red-700' : 'bg-zinc-900'} text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-2xl shadow-lg flex items-center justify-between gap-3 transition-all duration-200`;
+      el.innerHTML = `<span>${msg}</span><button onclick="this.parentElement.remove()" class="opacity-70 hover:opacity-100 text-xs">✕</button>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        if (el.parentElement) el.remove();
+      }, 3500);
+    }
+
+    // Salin teks aman untuk Android & iFrame menggunakan execCommand
+    function copyToClipboardSafe(text, successLabel = 'Teks berhasil disalin!') {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        if (ok) {
+          showToast(successLabel);
+        } else {
+          showToast('Gagal menyalin otomatis. Silakan salin manual.', true);
+        }
+      } catch (err) {
+        showToast('Tidak dapat menyalin teks di browser ini.', true);
+      }
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = reader.result || '';
+          const base64 = result.split(',')[1] || '';
+          resolve(base64);
+        };
+        reader.onerror = (err) => reject(err);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+    }
+
+    // ==========================================
+    // STEPPER & NAVIGASI 3 ALUR
+    // ==========================================
+    function goToStep(stepNum) {
+      if ((stepNum === 2 || stepNum === 3) && !state.generatedPackage) {
+        showToast('Klik "Proses & Kemas Ulang ke Gaya Gw" terlebih dahulu.', true);
+        return;
+      }
+
+      state.currentStep = stepNum;
+      updateStepperUI();
+
+      document.getElementById('step-panel-1').classList.toggle('hidden', stepNum !== 1);
+      document.getElementById('step-panel-2').classList.toggle('hidden', stepNum !== 2);
+      document.getElementById('step-panel-3').classList.toggle('hidden', stepNum !== 3);
+
+      if (stepNum === 2) {
+        renderQCStep();
+      } else if (stepNum === 3) {
+        renderDownloadStep();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateStepperUI() {
+      const progressWidths = { 1: '33.3%', 2: '66.6%', 3: '100%' };
+      document.getElementById('step-progress-bar').style.width = progressWidths[state.currentStep];
+
+      [1, 2, 3].forEach(num => {
+        const btn = document.getElementById(`step-btn-${num}`);
+        const badge = document.getElementById(`step-num-${num}`);
+        const check = document.getElementById(`step-check-${num}`);
+
+        if (num === state.currentStep) {
+          btn.className = 'text-left rounded-2xl p-3 sm:p-3.5 border border-zinc-900 bg-zinc-900 text-white transition flex flex-col justify-between shadow-2xs';
+          badge.className = 'w-6 h-6 rounded-full bg-white text-zinc-900 text-xs font-bold flex items-center justify-center';
+          check.classList.add('hidden');
+        } else if (num < state.currentStep) {
+          btn.className = 'text-left rounded-2xl p-3 sm:p-3.5 border border-zinc-300 bg-white text-studio-ink hover:border-zinc-900 transition flex flex-col justify-between';
+          badge.className = 'w-6 h-6 rounded-full bg-zinc-900 text-white text-xs font-bold flex items-center justify-center';
+          check.classList.remove('hidden');
+        } else {
+          btn.className = 'text-left rounded-2xl p-3 sm:p-3.5 border border-zinc-200 bg-studio-card/70 text-studio-muted hover:border-zinc-400 transition flex flex-col justify-between';
+          badge.className = 'w-6 h-6 rounded-full bg-white border border-zinc-300 text-studio-muted text-xs font-bold flex items-center justify-center';
+          check.classList.add('hidden');
+        }
+      });
+    }
+
+    // ==========================================
+    // ALUR 1: UPLOAD VISUAL & AUDIO REFERENCE
+    // ==========================================
+    function updateAspect(val) {
+      state.aspect = val;
+      document.getElementById('header-aspect-badge').textContent = val;
+    }
+
+    function renderVisualChips() {
+      const container = document.getElementById('visual-chips');
+      container.innerHTML = VISUAL_STYLE_OPTIONS.map(chip => {
+        const active = state.visualChips.includes(chip);
+        return `
+          <button type="button" onclick="toggleVisualChip('${chip}')" class="text-xs px-3 py-1.5 rounded-full border font-medium transition ${active ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-studio-ink border-zinc-200 hover:border-zinc-400'}">
+            ${active ? '✓ ' : '+ '}${chip}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleVisualChip(chip) {
+      const idx = state.visualChips.indexOf(chip);
+      if (idx > -1) {
+        state.visualChips.splice(idx, 1);
+      } else {
+        state.visualChips.push(chip);
+      }
+      renderVisualChips();
+    }
+
+    async function handleVisualUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      if (file.size > MAX_INLINE_BYTES) {
+        showToast(`Ukuran file ${formatBytes(file.size)} terlalu besar. Gunakan video/gambar di bawah 18 MB.`, true);
+        event.target.value = '';
+        return;
+      }
+
+      if (state.visualRef && state.visualRef.url) {
+        URL.revokeObjectURL(state.visualRef.url);
+      }
+
+      try {
+        const url = URL.createObjectURL(file);
+        const base64 = await fileToBase64(file);
+        const isVideo = file.type.startsWith('video/');
+
+        state.visualRef = {
+          name: file.name,
+          type: isVideo ? 'video' : 'image',
+          mimeType: file.type || (isVideo ? 'video/mp4' : 'image/jpeg'),
+          size: file.size,
+          url,
+          base64
+        };
+
+        document.getElementById('visual-upload-label').textContent = 'Ganti File Visual Reference';
+        document.getElementById('visual-file-name').textContent = file.name;
+        document.getElementById('visual-file-meta').textContent = `${formatBytes(file.size)} · Siap dianalisis Gemini AI`;
+
+        const previewBox = document.getElementById('visual-preview-box');
+        const mediaContainer = document.getElementById('visual-media-container');
+        previewBox.classList.remove('hidden');
+
+        if (isVideo) {
+          mediaContainer.innerHTML = `<video src="${url}" controls playsinline class="w-full max-h-60 object-contain"></video>`;
+        } else {
+          mediaContainer.innerHTML = `<img src="${url}" alt="Preview Visual Reference" class="w-full max-h-60 object-contain bg-zinc-100" />`;
+        }
+
+        showToast('Visual Reference siap dianalisis AI!');
+      } catch (err) {
+        showToast('Gagal membaca file visual. Coba pilih file lain.', true);
+      }
+    }
+
+    function clearVisualRef() {
+      if (state.visualRef && state.visualRef.url) {
+        URL.revokeObjectURL(state.visualRef.url);
+      }
+      state.visualRef = null;
+      document.getElementById('visual-input').value = '';
+      document.getElementById('visual-upload-label').textContent = 'Pilih File Video / Gambar Referensi';
+      document.getElementById('visual-preview-box').classList.add('hidden');
+      document.getElementById('visual-media-container').innerHTML = '';
+    }
+
+    function toggleAudioSection(enabled) {
+      state.audioEnabled = enabled;
+      document.getElementById('audio-ref-body').classList.toggle('hidden', !enabled);
+      document.getElementById('audio-disabled-note').classList.toggle('hidden', enabled);
+    }
+
+    async function handleAudioUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      if (file.size > MAX_INLINE_BYTES) {
+        showToast(`Ukuran audio ${formatBytes(file.size)} terlalu besar. Gunakan file di bawah 18 MB.`, true);
+        event.target.value = '';
+        return;
+      }
+
+      if (state.audioRef && state.audioRef.url) {
+        URL.revokeObjectURL(state.audioRef.url);
+      }
+
+      try {
+        const url = URL.createObjectURL(file);
+        const base64 = await fileToBase64(file);
+
+        state.audioRef = {
+          name: file.name,
+          mimeType: file.type || 'audio/mp3',
+          size: file.size,
+          url,
+          base64
+        };
+
+        document.getElementById('audio-upload-label').textContent = 'Ganti File Audio Referensi';
+        document.getElementById('audio-file-name').textContent = file.name;
+        document.getElementById('audio-file-meta').textContent = `${formatBytes(file.size)} · Siap didengarkan AI`;
+        document.getElementById('audio-player').src = url;
+        document.getElementById('audio-preview-box').classList.remove('hidden');
+
+        showToast('Audio Reference siap dianalisis AI!');
+      } catch (err) {
+        showToast('Gagal membaca file audio.', true);
+      }
+    }
+
+    function clearAudioRef() {
+      if (state.audioRef && state.audioRef.url) {
+        URL.revokeObjectURL(state.audioRef.url);
+      }
+      state.audioRef = null;
+      document.getElementById('audio-input').value = '';
+      document.getElementById('audio-upload-label').textContent = 'Pilih File Audio Referensi (Opsional)';
+      document.getElementById('audio-preview-box').classList.add('hidden');
+      document.getElementById('audio-player').src = '';
+    }
+
+    // ==========================================
+    // GEMINI API: EKSTRAK KONTEKS & KEMAS ULANG
+    // ==========================================
+    async function fetchGeminiWithRetry(payload, maxRetries = 3) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+      let delay = 1000;
+
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
+              await new Promise(res => setTimeout(res, delay));
+              delay *= 2;
+              continue;
+            }
+            const errBody = await response.text();
+            throw new Error(`HTTP ${response.status}: ${errBody}`);
+          }
+
+          return await response.json();
+        } catch (err) {
+          if (attempt === maxRetries) throw err;
+          await new Promise(res => setTimeout(res, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    async function processReferenceWithAI(isRevision = false) {
+      state.title = document.getElementById('project-title').value.trim() || 'Proyek Animasi 3D Baru';
+      state.idea = document.getElementById('project-idea').value.trim();
+
+      if (!state.visualRef && (!state.audioEnabled || !state.audioRef) && !state.idea) {
+        showToast('Unggah Visual/Audio Reference atau isi konteks topik terlebih dahulu.', true);
+        return;
+      }
+
+      // Masuk ke panel 2 dan tampilkan loading state
+      state.currentStep = 2;
+      updateStepperUI();
+      document.getElementById('step-panel-1').classList.add('hidden');
+      document.getElementById('step-panel-2').classList.remove('hidden');
+      document.getElementById('step-panel-3').classList.add('hidden');
+
+      const banner = document.getElementById('qc-generating-banner');
+      const mainContent = document.getElementById('qc-main-content');
+      banner.classList.remove('hidden');
+      mainContent.classList.add('hidden');
+
+      document.getElementById('qc-loading-title').textContent = isRevision
+        ? 'Meracik Ulang Sesuai Catatan Revisi...'
+        : 'Menganalisis Video & Audio Referensi...';
+
+      try {
+        const systemInstruction = `Kamu adalah Sutradara & Creative Producer AI spesialis konten video vertikal animasi 3D sinematik (gaya Pixar/stylized modern yang bersih, hangat, dan menarik untuk Reels/TikTok/Shorts).
+Tugas utama kamu:
+1. Analisis secara mendalam file Visual Reference (video/gambar) dan/atau Audio Reference yang dikirimkan user.
+2. Ekstrak INTI KONTEKS, pesan utama, informasi, atau alur cerita dari referensi tersebut agar isinya tetap akurat dan tidak melenceng.
+3. KEMAS ULANG (repackage) konten tersebut menjadi produksi video baru dengan SIGNATURE STYLE USER:
+   - Visual: Animasi 3D stylized sinematik, pencahayaan studio lembut, komposisi ${state.aspect}, BERSIH TANPA TEKS, TANPA SUBTITLE BAKAR, TANPA WATERMARK, TANPA UI OVERLAY di dalam prompt video/gambar.
+   - Audio/VO: Naskah Voice-Over bahasa Indonesia yang santai, natural, ramah, seperti ngobrol dengan teman (bukan bahasa buku yang kaku), dengan hook kuat di 3 detik pertama.
+   - Prompt Visual AI: Ditulis dalam bahasa Inggris yang detail dan sinematik agar siap langsung ditempel ke Google Flow / Veo 3 atau Gemini Image/Video Generator (selalu sertakan aturan "no text, no watermark, no subtitles, clean 3D render").`;
+
+        const userPromptParts = [];
+
+        // Lampirkan Visual Reference jika ada
+        if (state.visualRef && state.visualRef.base64) {
+          userPromptParts.push({
+            inlineData: {
+              mimeType: state.visualRef.mimeType,
+              data: state.visualRef.base64
+            }
+          });
+        }
+
+        // Lampirkan Audio Reference jika aktif dan ada
+        if (state.audioEnabled && state.audioRef && state.audioRef.base64) {
+          userPromptParts.push({
+            inlineData: {
+              mimeType: state.audioRef.mimeType,
+              data: state.audioRef.base64
+            }
+          });
+        }
+
+        const textInstruction = `
+Data Proyek User:
+- Judul Proyek: ${state.title}
+- Rasio Aspek Target: ${state.aspect}
+- Konteks Tambahan User: ${state.idea || '(Baca langsung dari file media referensi)'}
+- Preset Signature Style: ${state.visualChips.join(', ')}
+- Arahan Visual Tambahan: ${state.visualNotes}
+- Arahan Gaya VO: ${state.audioNotes}
+${isRevision && state.revisionNote ? `- CATATAN REVISI PENTING DARI USER: "${state.revisionNote}" (Wajib terapkan revisi ini pada hasil terbaru!)` : ''}
+
+Buatkan paket produksi lengkap yang mempertahankan inti konteks dari media referensi di atas, namun dikemas ulang 100% menjadi video baru bergaya animasi 3D user.`;
+
+        userPromptParts.push({ text: textInstruction });
+
+        const payload = {
+          systemInstruction: {
+            parts: [{ text: systemInstruction }]
+          },
+          contents: [
+            {
+              role: 'user',
+              parts: userPromptParts
+            }
+          ],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "OBJECT",
+              properties: {
+                repackagedTitle: { type: "STRING", description: "Judul baru yang menarik namun sesuai konteks referensi" },
+                coreContextSummary: { type: "STRING", description: "Ringkasan 2-3 kalimat mengenai inti konteks/pesan dari video/audio referensi yang dipertahankan" },
+                voScript: { type: "STRING", description: "Naskah lengkap Voice-Over bahasa Indonesia santai & natural dari hook hingga penutup" },
+                ttsVoiceDirection: { type: "STRING", description: "Arahan karakter suara, intonasi, dan tempo untuk Gemini TTS / pengisi suara" },
+                scenes: {
+                  type: "ARRAY",
+                  description: "3 sampai 5 adegan berurutan yang membentuk video lengkap",
+                  items: {
+                    type: "OBJECT",
+                    properties: {
+                      sceneNumber: { type: "INTEGER" },
+                      duration: { type: "STRING", description: "Contoh: 0-4 detik" },
+                      voLine: { type: "STRING", description: "Potongan kalimat VO bahasa Indonesia untuk adegan ini" },
+                      visualAction: { type: "STRING", description: "Deskripsi aksi & pergerakan kamera dalam bahasa Indonesia" },
+                      aiVideoPrompt: { type: "STRING", description: "Prompt bahasa Inggris siap pakai untuk Google Flow / Veo 3 / Gemini (3D stylized animation, vertical 9:16, cinematic lighting, no text, no watermark)" }
+                    },
+                    required: ["sceneNumber", "duration", "voLine", "visualAction", "aiVideoPrompt"]
+                  }
+                }
+              },
+              required: ["repackagedTitle", "coreContextSummary", "voScript", "ttsVoiceDirection", "scenes"]
+            }
+          }
+        };
+
+        const result = await fetchGeminiWithRetry(payload);
+        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+        if (!rawText) {
+          throw new Error("Respons AI kosong.");
+        }
+
+        const parsed = JSON.parse(rawText);
+        state.generatedPackage = parsed;
+
+        if (parsed.repackagedTitle) {
+          state.title = parsed.repackagedTitle;
+          document.getElementById('project-title').value = parsed.repackagedTitle;
+        }
+
+        banner.classList.add('hidden');
+        mainContent.classList.remove('hidden');
+        renderQCStep();
+        showToast(isRevision ? 'Paket berhasil diracik ulang!' : 'Referensi berhasil dikemas ulang ke gaya Anda!');
+      } catch (err) {
+        banner.classList.add('hidden');
+        mainContent.classList.remove('hidden');
+        showToast('Terjadi kendala saat memproses referensi. Pastikan ukuran file < 18MB dan coba lagi.', true);
+        goToStep(1);
+      }
+    }
+
+    function regenerateWithRevision() {
+      state.revisionNote = document.getElementById('qc-revision-note').value.trim();
+      if (!state.revisionNote) {
+        showToast('Tulis catatan revisi singkat terlebih dahulu.', true);
+        return;
+      }
+      processReferenceWithAI(true);
+    }
+
+    // ==========================================
+    // ALUR 2: RENDER QC SINGKAT & COPY PROMPTS
+    // ==========================================
+    function renderQCStep() {
+      if (!state.generatedPackage) return;
+
+      document.getElementById('qc-aspect-pill').textContent = state.aspect;
+      const frame = document.getElementById('qc-preview-frame');
+
+      // Render visual referensi asli sebagai pembanding di QC
+      if (state.visualRef && state.visualRef.type === 'video') {
+        frame.innerHTML = `
+          <video src="${state.visualRef.url}" controls playsinline class="w-full max-h-60 object-contain"></video>
+          <div class="w-full bg-zinc-900 text-white px-3.5 py-2 text-[11px] flex items-center justify-between">
+            <span class="truncate">Referensi Asli: ${state.visualRef.name}</span>
+            <span class="text-zinc-400 shrink-0 ml-2">Acuan Konteks</span>
+          </div>
+        `;
+      } else if (state.visualRef && state.visualRef.type === 'image') {
+        frame.innerHTML = `
+          <img src="${state.visualRef.url}" alt="Referensi Asli" class="w-full max-h-60 object-contain bg-zinc-900" />
+          <div class="w-full bg-zinc-900 text-white px-3.5 py-2 text-[11px] flex items-center justify-between">
+            <span class="truncate">Referensi Gambar: ${state.visualRef.name}</span>
+            <span class="text-zinc-400 shrink-0 ml-2">Acuan Konteks</span>
+          </div>
+        `;
+      } else {
+        frame.innerHTML = `
+          <div class="p-5 text-center text-white space-y-1.5">
+            <span class="inline-block text-[10px] font-semibold uppercase tracking-wider bg-white/15 px-2.5 py-0.5 rounded-full">
+              Mode Konteks Teks / Audio
+            </span>
+            <h4 class="text-sm sm:text-base font-bold">${state.title}</h4>
+            <p class="text-xs text-zinc-300">Dikemas ulang ke gaya animasi 3D (${state.aspect})</p>
+          </div>
+        `;
+      }
+
+      // Integrated Audio Player di QC jika Audio Reference aktif
+      const qcAudioBar = document.getElementById('qc-audio-bar');
+      if (state.audioEnabled && state.audioRef && state.audioRef.url) {
+        qcAudioBar.classList.remove('hidden');
+        document.getElementById('qc-audio-filename').textContent = state.audioRef.name;
+        document.getElementById('qc-audio-player').src = state.audioRef.url;
+      } else {
+        qcAudioBar.classList.add('hidden');
+        document.getElementById('qc-audio-player').src = '';
+      }
+
+      // Isi Ringkasan Konteks, Naskah VO & TTS Direction
+      const pkg = state.generatedPackage;
+      document.getElementById('qc-core-context').textContent = pkg.coreContextSummary || '-';
+      document.getElementById('qc-vo-script').textContent = pkg.voScript || '-';
+      document.getElementById('qc-tts-direction').textContent = pkg.ttsVoiceDirection || '-';
+
+      // Render Daftar Adegan & Prompt Video AI
+      const scenes = pkg.scenes || [];
+      document.getElementById('qc-scene-count').textContent = `${scenes.length} Adegan`;
+      const scenesContainer = document.getElementById('qc-scenes-container');
+
+      scenesContainer.innerHTML = scenes.map((sc, index) => `
+        <div class="bg-white border border-zinc-200 rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-zinc-900 text-white text-xs font-bold flex items-center justify-center">
+                ${sc.sceneNumber || index + 1}
+              </span>
+              <span class="text-xs font-bold text-studio-ink">Adegan ${sc.sceneNumber || index + 1}</span>
+              <span class="text-[11px] text-studio-muted bg-studio-card px-2 py-0.5 rounded-full">${sc.duration || ''}</span>
+            </div>
+            <button type="button" onclick="copyScenePrompt(${index})" class="text-[11px] font-semibold bg-zinc-900 hover:bg-zinc-800 text-white px-2.5 py-1.5 rounded-xl transition">
+              Salin Prompt
+            </button>
+          </div>
+
+          <div class="text-xs text-studio-ink bg-studio-bg rounded-xl p-2.5 border border-zinc-100">
+            <span class="font-semibold text-studio-muted block text-[10px] uppercase mb-0.5">VO Adegan:</span>
+            "${sc.voLine || ''}"
+          </div>
+
+          <p class="text-xs text-studio-muted leading-relaxed">
+            <strong class="text-studio-ink">Gerakan & Kamera:</strong> ${sc.visualAction || ''}
+          </p>
+
+          <div class="bg-zinc-950 text-zinc-100 rounded-xl p-3 text-[11px] font-mono leading-relaxed select-all">
+            ${sc.aiVideoPrompt || ''}
+          </div>
+        </div>
+      `).join('');
+
+      // Render Checklist QC
+      const checklistEl = document.getElementById('qc-checklist');
+      checklistEl.innerHTML = state.qcChecks.map(item => `
+        <label class="cursor-pointer flex items-center gap-3 bg-white border ${item.checked ? 'border-zinc-900' : 'border-zinc-200'} rounded-xl p-3.5 transition">
+          <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleQCItem('${item.id}')" class="w-4 h-4 accent-zinc-900 rounded cursor-pointer shrink-0" />
+          <span class="text-xs sm:text-sm ${item.checked ? 'font-semibold text-studio-ink' : 'text-studio-muted'}">${item.label}</span>
+        </label>
+      `).join('');
+    }
+
+    function copyScenePrompt(index) {
+      const scene = state.generatedPackage?.scenes?.[index];
+      if (!scene) return;
+      copyToClipboardSafe(scene.aiVideoPrompt, `Prompt Adegan ${scene.sceneNumber || index + 1} disalin!`);
+    }
+
+    function copyTextFromState(key, label) {
+      const text = state.generatedPackage?.[key];
+      if (!text) return;
+      copyToClipboardSafe(text, `${label} berhasil disalin!`);
+    }
+
+    function buildFormattedTextBundle() {
+      const pkg = state.generatedPackage;
+      if (!pkg) return '';
+
+      const scenesText = (pkg.scenes || []).map((sc, i) => {
+        return `[ADEGAN ${sc.sceneNumber || i + 1} | ${sc.duration || ''}]
+- VO: "${sc.voLine || ''}"
+- Visual & Kamera: ${sc.visualAction || ''}
+- Prompt Video AI (Google Flow / Veo 3 / Gemini):
+${sc.aiVideoPrompt || ''}`;
+      }).join('\n\n----------------------------------------\n\n');
+
+      return `========================================
+ANIMATION STUDIO — PAKET PRODUKSI VIDEO
+========================================
+Judul Proyek : ${state.title}
+Format Rasio : ${state.aspect}
+Referensi    : ${state.visualRef ? state.visualRef.name : 'Teks/Audio'}
+
+1. KONTEKS INTI REFERENSI (DIPERTAHANKAN)
+${pkg.coreContextSummary || '-'}
+
+2. NASKAH VOICE-OVER (INDONESIA SANTAI)
+${pkg.voScript || '-'}
+
+Arahan Suara / TTS:
+${pkg.ttsVoiceDirection || '-'}
+
+3. STORYBOARD & PROMPT VISUAL AI (BERSIH TANPA WATERMARK)
+${scenesText}
+========================================`;
+    }
+
+    function copyFullPackageText() {
+      const fullText = buildFormattedTextBundle();
+      if (!fullText) return;
+      copyToClipboardSafe(fullText, 'Seluruh naskah & prompt berhasil disalin!');
+    }
+
+    function copyAllPromptsOnly() {
+      const scenes = state.generatedPackage?.scenes || [];
+      if (!scenes.length) return;
+      const promptsOnly = scenes
+        .map((sc, i) => `Scene ${sc.sceneNumber || i + 1} (${sc.duration || ''}):\n${sc.aiVideoPrompt}`)
+        .join('\n\n');
+      copyToClipboardSafe(promptsOnly, 'Semua prompt video siap tempel berhasil disalin!');
+    }
+
+    function toggleQCItem(id) {
+      const item = state.qcChecks.find(c => c.id === id);
+      if (item) {
+        item.checked = !item.checked;
+        renderQCStep();
+      }
+    }
+
+    function checkAllQC() {
+      state.qcChecks.forEach(c => c.checked = true);
+      renderQCStep();
+      showToast('Semua item QC dicentang!');
+    }
+
+    function approveQCAndFinish() {
+      state.qcChecks.forEach(c => c.checked = true);
+      goToStep(3);
+      showToast('QC disetujui! Paket produksi siap diunduh.');
+    }
+
+    // ==========================================
+    // ALUR 3: SIAP DOWNLOAD (EXPORT TXT / JSON)
+    // ==========================================
+    function renderDownloadStep() {
+      if (!state.generatedPackage) return;
+      const pkg = state.generatedPackage;
+
+      document.getElementById('final-title').textContent = state.title;
+      document.getElementById('final-format').textContent = state.aspect;
+      document.getElementById('final-scene-count').textContent = `${(pkg.scenes || []).length} Adegan Siap Render`;
+
+      if (state.visualRef) {
+        document.getElementById('final-visual-status').textContent = `✓ ${state.visualRef.name}`;
+      } else {
+        document.getElementById('final-visual-status').textContent = 'Konteks Teks & Gaya 3D';
+      }
+
+      if (!state.audioEnabled) {
+        document.getElementById('final-audio-status').textContent = 'Tidak digunakan';
+      } else if (state.audioRef) {
+        document.getElementById('final-audio-status').textContent = `✓ ${state.audioRef.name}`;
+      } else {
+        document.getElementById('final-audio-status').textContent = 'Arahan VO Santai Aktif';
+      }
+    }
+
+    function triggerFileDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadBundleTXT() {
+      const content = buildFormattedTextBundle();
+      if (!content) return;
+      const safeName = state.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'paket-animasi';
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      triggerFileDownload(blob, `${safeName}-naskah-prompt.txt`);
+      showToast('File Naskah & Prompt (.TXT) berhasil diunduh!');
+    }
+
+    function downloadBundleJSON() {
+      if (!state.generatedPackage) return;
+      const safeName = state.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'paket-animasi';
+      const exportData = {
+        studio: 'ANIMATION STUDIO — Personal AI Content Studio',
+        proyek: state.title,
+        format: state.aspect,
+        referensi: {
+          visualFile: state.visualRef ? state.visualRef.name : null,
+          audioFile: state.audioEnabled && state.audioRef ? state.audioRef.name : null,
+          signatureStyle: state.visualChips
+        },
+        hasilProduksi: state.generatedPackage
+      };
+      const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+      triggerFileDownload(blob, `${safeName}-paket-produksi.json`);
+      showToast('File Paket Data (.JSON) berhasil diunduh!');
+    }
+
+    function resetForNewProject() {
+      clearVisualRef();
+      clearAudioRef();
+      state.title = '';
+      state.idea = '';
+      state.revisionNote = '';
+      state.generatedPackage = null;
+      state.qcChecks.forEach((c, i) => c.checked = i < 2);
+
+      document.getElementById('project-title').value = '';
+      document.getElementById('project-idea').value = '';
+      document.getElementById('qc-revision-note').value = '';
+
+      goToStep(1);
+      showToast('Siap mengemas ulang proyek baru!');
+    }
+
+    // Inisialisasi saat halaman dimuat
+    window.addEventListener('DOMContentLoaded', () => {
+      renderVisualChips();
+      updateStepperUI();
+    });
+  </script>
+</body>
+</html>
